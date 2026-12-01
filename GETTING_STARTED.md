@@ -202,6 +202,12 @@ git merge main --no-ff -m "Merge main to stay current"
 
 To test your changes on a WLAN Pi:
 
+Some repos, such as wlanpi-core and wlanpi-webui, ship
+`build-package-native.sh`. It builds the `.deb` in a Debian container and
+needs only podman or docker on the host. It builds for the host
+architecture, so for a WLAN Pi, build on an arm64 host. In wlanpi-profiler,
+`ARCH=arm64` cross-builds from x86_64. In other repos, on a Debian host:
+
 ```bash
 # Build the package
 dpkg-buildpackage -us -uc -b

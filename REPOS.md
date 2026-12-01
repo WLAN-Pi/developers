@@ -37,7 +37,7 @@ the release pull request merges, and an automatic tag, are planned. See
 | [`wlanpi-grafana`](https://github.com/WLAN-Pi/wlanpi-grafana) | Grafana dashboards | `main` | `wlanpi-grafana` | |
 | [`wlanpi-hotspot`](https://github.com/WLAN-Pi/wlanpi-hotspot) | Hotspot mode for the WLAN Pi RPi/CM4 hardware | `main` | `wlanpi-hotspot` | |
 | [`wlanpi-hwtest`](https://github.com/WLAN-Pi/wlanpi-hwtest) | Drives a suite of tests for diagnostic health of WLAN Pi Pro hardware | `main` | `wlanpi-hwtest` | |
-| [`wlanpi-librespeed-cli`](https://github.com/WLAN-Pi/wlanpi-librespeed-cli) | librespeed-cli tool packaged by the WLAN Pi team | `main` | `wlanpi-librespeed-cli` | |
+| [`wlanpi-librespeed-cli`](https://github.com/WLAN-Pi/wlanpi-librespeed-cli) | librespeed-cli tool packaged by the WLAN Pi team | `main` | `wlanpi-librespeed-cli` | Version as `<upstream>-<M>wlanpi<N>`, `3.0 (quilt)`. |
 | [`wlanpi-mcp`](https://github.com/WLAN-Pi/wlanpi-mcp) | On-device MCP server for the WLAN Pi | `main` | `wlanpi-mcp` | |
 | [`wlanpi-misc-firmware`](https://github.com/WLAN-Pi/wlanpi-misc-firmware) | Packages miscellaneous firmware files, such as MediaTek | `main` | `wlanpi-misc-firmware` | |
 | [`wlanpi-persistent-identity`](https://github.com/WLAN-Pi/wlanpi-persistent-identity) | Prevents "host identification changed" SSH warnings across A/B partition switches | `main` | `wlanpi-persistent-identity` | |
@@ -52,7 +52,7 @@ the release pull request merges, and an automatic tag, are planned. See
 | Repository | Purpose | Default branch | Package | Note |
 |------------|---------|----------------|---------|------|
 | [`wlanpi-kernel`](https://github.com/WLAN-Pi/wlanpi-kernel) | Syncs and builds the kernel for WLAN Pi | `7.3-trixie` | `wlanpi-kernel`, `wlanpi-kernel-headers` | Own release rules. See [Scope](RELEASING.md#scope). |
-| [`wlanpi-misc-packages`](https://github.com/WLAN-Pi/wlanpi-misc-packages) | Packages miscellaneous binaries, such as iwlwifi and iw | `main` | `hostapd`, `iperf`, `iperf3`, `iw`, `tmux`, `wavemon`, `wlanpi-linux-firmware`, `wpasupplicant` | |
+| [`wlanpi-misc-packages`](https://github.com/WLAN-Pi/wlanpi-misc-packages) | Packages miscellaneous binaries, such as iwlwifi and iw | `main` | `hostapd`, `iperf`, `iperf3`, `iw`, `tmux`, `wavemon`, `wlanpi-linux-firmware`, `wpasupplicant` | Version as `<upstream>+wlanpi-<N>`. See `package.sh`. |
 | [`pi-gen`](https://github.com/WLAN-Pi/pi-gen) | WLAN Pi OS image build tool for RPi based hardware | `trixie64` | none (OS image) | Fork of [`RPi-Distro/pi-gen`](https://github.com/RPi-Distro/pi-gen). Own release rules. New image work belongs here. |
 
 WLAN Pi Go is BE200-only. It ships every `iwlwifi-gl-c0-fm-c0-*` ucode file
