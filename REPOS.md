@@ -52,7 +52,7 @@ the release pull request merges, and an automatic tag, are planned. See
 | Repository | Purpose | Default branch | Package | Note |
 |------------|---------|----------------|---------|------|
 | [`wlanpi-kernel`](https://github.com/WLAN-Pi/wlanpi-kernel) | Syncs and builds the kernel for WLAN Pi | `7.3-trixie` | `wlanpi-kernel`, `wlanpi-kernel-headers` | Own release rules. See [Scope](RELEASING.md#scope). |
-| [`wlanpi-misc-packages`](https://github.com/WLAN-Pi/wlanpi-misc-packages) | Packages miscellaneous binaries, such as iwlwifi and iw | `main` | `hostapd`, `iperf`, `iperf3`, `iw`, `wavemon`, `wlanpi-linux-firmware`, `wpasupplicant` | |
+| [`wlanpi-misc-packages`](https://github.com/WLAN-Pi/wlanpi-misc-packages) | Packages miscellaneous binaries, such as iwlwifi and iw | `main` | `hostapd`, `iperf`, `iperf3`, `iw`, `tmux`, `wavemon`, `wlanpi-linux-firmware`, `wpasupplicant` | |
 | [`pi-gen`](https://github.com/WLAN-Pi/pi-gen) | WLAN Pi OS image build tool for RPi based hardware | `trixie64` | none (OS image) | Fork of [`RPi-Distro/pi-gen`](https://github.com/RPi-Distro/pi-gen). Own release rules. New image work belongs here. |
 
 WLAN Pi Go is BE200-only. It ships every `iwlwifi-gl-c0-fm-c0-*` ucode file
