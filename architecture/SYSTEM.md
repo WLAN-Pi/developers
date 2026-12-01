@@ -43,9 +43,9 @@ This document describes the runtime architecture of the WLAN Pi platform: how th
      system calls                    namespaces
 ```
 
-One nginx service runs two server blocks. The `wlanpi-webui` block
-terminates TLS on 443. The `wlanpi-core` block listens on 31415 on every
-interface and forwards to the core application over a unix socket.
+One nginx service loads configuration from both packages. The `wlanpi-webui`
+configuration terminates TLS on 443. The `wlanpi-core` server listens on 31415
+on every interface and forwards to the core application over a unix socket.
 wlanpi-webui reaches it on loopback, and network clients reach it directly.
 
 
@@ -53,10 +53,10 @@ wlanpi-webui reaches it on loopback, and network clients reach it directly.
 
 ### nginx
 
-One nginx service runs on the platform. It loads a server block from each
-package through `/etc/nginx/sites-enabled/`.
+One nginx service runs on the platform. It loads each package's
+configuration through `/etc/nginx/sites-enabled/`.
 
-The front server block is shipped by the `wlanpi-webui` package and sits at the
+The front configuration is shipped by the `wlanpi-webui` package and sits at the
 edge. It listens on 443 (and redirects 80 to 443) and:
 
 - Serves static assets for wlanpi-webui directly from the filesystem
@@ -71,7 +71,7 @@ edge. It listens on 443 (and redirects 80 to 443) and:
 
 Configuration is installed under `/etc/wlanpi-webui/nginx/`.
 
-The second server block is shipped by the `wlanpi-core` package. It listens
+The `wlanpi-core` package ships one server block. It listens
 on 31415 on every interface and proxies `/` to the core application over
 `unix:/run/wlanpi_core.sock`. The `wlanpi-core` UFW profile opens 31415, so
 network clients reach the core API directly.

@@ -50,11 +50,13 @@ Examples:
 - `chore/ruff-migration`
 - `hotfix/cert-validation`
 
-Do not push a fix for an undisclosed vulnerability to a public branch. The
-diff shows the problem before a patched package exists. Draft a
+Do not push a fix for an undisclosed vulnerability to a public branch. Draft a
 [repository security advisory](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability)
-and fix it in the advisory's temporary private fork. Name every other branch
-for what it changes, not for a vulnerability. The
+and fix it in the advisory's temporary private fork. CI does not run there, so
+run the repository's checks locally. Merging the fix makes it public: cut the
+release right after the merge, and publish the advisory once the package is on
+`wlanpi/main`. Name every other branch for what it changes, not for a
+vulnerability. The
 [security policy](https://github.com/WLAN-Pi/.github/blob/main/docs/security.md)
 asks for discretion until a patch is available.
 

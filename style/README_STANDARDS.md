@@ -104,7 +104,7 @@ Example badge row:
 
 All documentation must be Markdown (`.md`). Do not use reStructuredText (`.rst`) for any new files. If you encounter an existing `.rst` file, convert it to `.md` when touching that file for any other reason.
 
-## Contributing Link
+## Contributing link
 
 Every README must link back to the `developers` repo for contributor workflow:
 
