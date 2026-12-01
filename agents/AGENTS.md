@@ -62,6 +62,7 @@ This section applies to agent reviewers, QA passes, and the self-review in How t
 
 - Report a finding only if it would materially prevent or mislead a user doing ordinary work, or could cause data loss, a security hole, or a crash. Write the scenario first: the task, the normal steps, and what the user loses. If you cannot write a concrete scenario, drop the finding.
 - After the scenario, label the finding with one word: Blocker (fix it in this change), Follow-up (file an issue and leave the code alone), or Drop (do not report it). A rare data-loss, security, or crash bug never drops below Blocker because it is rare.
+- A security finding names the attacker, the [trust boundary](https://github.com/WLAN-Pi/developers/blob/main/architecture/SYSTEM.md#trust-boundaries) it crosses, and a trigger on a path that exists today, with file:line. An attack that needs the `wlanpi` login or a root shell first crosses no boundary, so it is Drop, unless it reaches beyond the device, newly exposes the login, or rides the admin's browser (CSRF, XSS). A service user or non-admin login reaching root or another service is a Blocker when this change adds the path. When the path already exists, it is a Follow-up reported in a private repository advisory, not a public issue. Hardening with no current exploit is Drop.
 - Do not report style, naming, docs, or rare future cases nobody asked about. A review with no comments is fine.
 
 ## Python
