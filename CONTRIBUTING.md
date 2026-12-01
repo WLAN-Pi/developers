@@ -50,9 +50,12 @@ Examples:
 - `chore/ruff-migration`
 - `hotfix/cert-validation`
 
-Name the branch for a vulnerability fix like any other fix
-(`fix/<description>`), and describe the behavior it changes, not the
-vulnerability. The [security policy](https://github.com/WLAN-Pi/.github/blob/main/docs/security.md)
+Do not push a fix for an undisclosed vulnerability to a public branch. The
+diff shows the problem before a patched package exists. Draft a
+[repository security advisory](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability)
+and fix it in the advisory's temporary private fork. Name every other branch
+for what it changes, not for a vulnerability. The
+[security policy](https://github.com/WLAN-Pi/.github/blob/main/docs/security.md)
 asks for discretion until a patch is available.
 
 Some repos also use `feat/<description>` and `test/<description>`; either is
