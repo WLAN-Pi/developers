@@ -53,14 +53,14 @@ Fix a page's type when you touch it for another reason. Do not rewrite docs in b
 
 ## Headings
 
-Use **Title Case** for all headings (capitalize the first letter of each major word).
+Use sentence case for headings: capitalize the first word and proper nouns. Fix a heading's case when you touch the file for another reason. Do not rewrite headings in bulk.
 
 ```markdown
-## Open Source Software   ✓
-## Quick Local Test       ✓
+## Open source software   ✓
+## Quick local test       ✓
 
 ## OSS                    ✗  (abbreviation as heading)
-## quick local test       ✗  (sentence case)
+## Quick Local Test       ✗  (Title Case)
 ```
 
 Avoid all-caps section names (`## OSS`, `## API`) except for established acronyms where the spelled-out form would be awkward.

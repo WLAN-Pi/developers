@@ -22,7 +22,6 @@ General branching strategy. May vary per repo.
 | `feature/<desc>` | Shared long-term feature work |
 | `fix/<desc>` | Bug fix branches |
 | `chore/<desc>`, `docs/<desc>`, `ci/<desc>` | Non-feature maintenance |
-| `security/<desc>` | Security fixes |
 | `hotfix/<desc>` | Urgent fixes against `main` |
 | `release/<version>` | Version bump for a release |
 

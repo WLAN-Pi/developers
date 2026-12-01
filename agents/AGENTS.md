@@ -46,10 +46,11 @@ When the target suite or Python version changes, update this section and
 
 - Be concise. Skip filler.
 - Do not use an em dash. Do not use `--` as punctuation. `--` belongs only in a CLI flag or a URL.
-- When the task is ambiguous, ask. Do not guess.
+- Ask when the request could mean two changes that behave differently for a user, such as a different API response, different radio behavior, or a different install layout. For any other gap, pick the reading that changes the least, say which one you picked, and go on.
 - Build only what was asked. Do not add files, abstractions, dependencies, or features that were not requested.
 - Do not design for rare or future cases nobody asked about.
 - Use the least code that solves the problem. After it works, do a second pass that simplifies and deletes unused code.
+- Mark a deliberate simplification that cuts a real corner with a `ponytail:` comment. Name the ceiling and the upgrade path, for example `# ponytail: phy-wide, not per-band; split by "Band N:" if a phy ever advertises HE/EHT AP on one band only.` Do not use another marker for this. `TODO:` is for missing work.
 - Before you hand work off, review your own output. Read the change as a critic against the request, the platform rule above, and the linked docs. Fix what that review finds, then hand it off.
 - Prefer boring, well-understood tools. If you reach for something novel, say why.
 - Match the style of the file you are editing.
@@ -87,7 +88,7 @@ Packaging CI on `main` follows [Target Debian suite](https://github.com/WLAN-Pi/
 
 Follow [README Standards](https://github.com/WLAN-Pi/developers/blob/main/style/README_STANDARDS.md).
 
-Use Markdown, not reStructuredText. Open with a short What / Why section. Use Title Case headings and a language hint on every fenced code block. Keep the tone neutral. Link back to the developers repository.
+Use Markdown, not reStructuredText. Open with a short What / Why section. Use sentence case headings and a language hint on every fenced code block. Keep the tone neutral. Link back to the developers repository.
 
 ## Git and releases
 
@@ -104,6 +105,16 @@ What is live today is [What Is Live](https://github.com/WLAN-Pi/developers/blob/
 - An upload to `wlanpi/main` when the release pull request merges, and an automatic tag, are planned. They are not live. Do not describe them as current behavior.
 
 pi-gen and the kernel follow their own release rules. See [Scope](https://github.com/WLAN-Pi/developers/blob/main/RELEASING.md#scope).
+
+## Hardware
+
+Tests and mocks cannot show boot order, permissions, udev, or what a radio driver does.
+
+- A change to what the software does to a radio or interface (create, delete, bring up or down, change type, scan, join), or to which radios reach that code, runs on hardware before it merges. Test each affected driver. One driver's result says nothing about another.
+- Produce the real state, not a log line. On ath12k an AP once reported `AP-ENABLED` and clients joined, but the monitor never saw an association request. See [wlanpi-profiler/AGENTS.md](https://github.com/WLAN-Pi/wlanpi-profiler/blob/main/AGENTS.md).
+- Record what the hardware did, including whether it recovered.
+- Reboot when startup, kernel, udev, or systemd behavior changes.
+- Do not run a disruptive radio, network, or shutdown test on a device without approval from its owner.
 
 ## Images
 

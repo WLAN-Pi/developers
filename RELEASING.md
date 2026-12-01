@@ -73,7 +73,7 @@ Core's last final tag is `v2.4.12`. After `2.4.13` is released, start at `v2.4.1
 
 Check [wlanpi/dev](https://packagecloud.io/wlanpi/dev) and [wlanpi/main](https://packagecloud.io/wlanpi/main). Pick a version that sorts above every version of this package on both repos. Treat a version on either repo as already used. Packagecloud rejects a duplicate filename, so after `2.5.0~rc1` is uploaded the next candidate is `2.5.0~rc2`.
 
-2. Branch `release/<version>` from `main`. Drop docs-only subjects and CI-only subjects. Write the stanza with no Debian revision. `dch -v` adds one placeholder bullet. Delete that bullet, or keep it on purpose. Run `dch -a` once for each remaining subject.
+2. Branch `release/<version>` from `main`. Drop docs-only subjects and CI-only subjects. Write the stanza with no Debian revision. `dch -v` adds one placeholder bullet. Delete that bullet, or keep it on purpose. Run `dch -a` once for each remaining subject. Drop the type prefix, such as `fix:` or `feat:`, from each subject.
 
 ```bash
 dch -v 2.4.13 "Release version 2.4.13"

@@ -158,16 +158,23 @@ References:
 
 ## Request flow example
 
-A browser request for a Wi-Fi scan result:
+A browser request for the Network page cards:
 
-1. Browser sends `GET /network/scan` (or another UI route) to the front nginx on 443
+1. The browser loads `/network`, and htmx then requests `/network/cards` from the front nginx on 443
 2. nginx runs `auth_request /auth/check` against wlanpi-webui, then proxies the request to wlanpi-webui over `unix:/run/wlanpi_webui.sock`
-3. wlanpi-webui calls wlanpi-core at `https://127.0.0.1:31415/api/v1/...`
-4. The core nginx instance forwards to wlanpi-core over `unix:/run/wlanpi_core.sock`
-5. wlanpi-core checks its cache; if fresh, returns the cached result immediately
-6. On a cache miss, wlanpi-core runs `iw dev wlan0 scan` in the correct network namespace
-7. Result is cached with a short TTL and returned as JSON
-8. Concurrent requests that arrive during the scan wait on the same in-flight task and share the result
+3. wlanpi-webui calls up to ten wlanpi-core endpoints at once at `https://127.0.0.1:31415`, such as `/api/v1/network/interfaces` and `/api/v1/network/routing`
+4. The core nginx instance forwards each call to wlanpi-core over `unix:/run/wlanpi_core.sock`
+5. wlanpi-core returns JSON, and wlanpi-webui renders the cards from it
+
+## Trust boundaries
+
+A security finding needs an attacker who crosses one of these:
+
+- A network client reaching anything that listens: the front nginx, wlanpi-webui, the wlanpi-core API, and other open ports.
+- A non-root service user, such as `grafana` or `www-data`, reaching root or another service, including over loopback.
+- CI, release tooling, and the supply chain behind published packages and images.
+
+A user with a `wlanpi` or root shell is already past every boundary. `wlanpi` has sudo.
 
 ## See Also
 

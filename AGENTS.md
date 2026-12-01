@@ -25,7 +25,7 @@ This repository is documentation only. There is no application code here.
 ## Writing
 
 - All docs are Markdown with the `.md` extension, lowercase.
-- Follow [style/README_STANDARDS.md](style/README_STANDARDS.md): Title Case
+- Follow [style/README_STANDARDS.md](style/README_STANDARDS.md): sentence case
   headings, fenced code blocks with a language hint, neutral tone.
 - Use relative links for files in this repo and full URLs for everything else.
   When you rename a file, update every link to it (grep for the old name).

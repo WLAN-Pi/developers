@@ -41,7 +41,6 @@ fix/<description>                # Bug fixes
 chore/<description>              # Maintenance (deps, tooling, cleanup)
 docs/<description>               # Documentation only
 ci/<description>                 # CI/CD changes
-security/<description>           # Security fixes
 hotfix/<description>             # Urgent fixes against main
 ```
 
@@ -50,6 +49,11 @@ Examples:
 - `fix/memory-leak-profiler`
 - `chore/ruff-migration`
 - `hotfix/cert-validation`
+
+Name the branch for a vulnerability fix like any other fix
+(`fix/<description>`), and describe the behavior it changes, not the
+vulnerability. The [security policy](https://github.com/WLAN-Pi/.github/blob/main/docs/security.md)
+asks for discretion until a patch is available.
 
 Some repos also use `feat/<description>` and `test/<description>`; either is
 fine. The important part is a short, descriptive suffix.
@@ -147,7 +151,7 @@ If your local branch diverges from its remote (e.g., after a problematic rebase)
    git checkout main
    git pull origin main
    git checkout your-branch
-   git rebase main
+   git merge main
    ```
 
 2. Push your branch and open a PR against the `main` branch
@@ -291,6 +295,22 @@ code the problem is, mention it.
 
 If we ask a question and don't hear back, we may close the issue. Comment any
 time and we'll reopen it.
+
+### Labels
+
+Give every issue and pull request at least one type label:
+
+| Label | Use for |
+|-------|---------|
+| `bug` | Something that does not work as documented |
+| `enhancement` | New behavior. Do not use `feature`, which stays only for old issues. |
+| `documentation` | Documentation only |
+| `chore` | CI, build, refactoring, and tests |
+| `hardening` | Lowers risk where no exploit is known |
+| `dependencies` | Dependency updates. Dependabot adds it. |
+
+Add `backlog` to an issue that is accepted but not scheduled. `untriaged`
+marks a report that no maintainer has looked at yet.
 
 ## Security guidelines
 
