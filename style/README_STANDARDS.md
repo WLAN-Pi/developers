@@ -17,10 +17,10 @@ Sections should appear in this order where applicable:
 4. Installation
 5. Usage
 6. Components *(if the repo contains multiple distinct parts)*
-7. Quick Local Test
-8. Development & Contributing
-9. Changelog / Releases
-10. Open Source Software
+7. Quick local test
+8. Development & contributing
+9. Changelog / releases
+10. Open source software
 11. Authors
 12. License
 
@@ -53,14 +53,14 @@ Fix a page's type when you touch it for another reason. Do not rewrite docs in b
 
 ## Headings
 
-Use **Title Case** for all headings (capitalize the first letter of each major word).
+Use sentence case for headings: capitalize the first word and proper nouns. Fix a heading's case when you edit its section for another reason. Do not rewrite headings in bulk.
 
 ```markdown
-## Open Source Software   ✓
-## Quick Local Test       ✓
+## Open source software   ✓
+## Quick local test       ✓
 
 ## OSS                    ✗  (abbreviation as heading)
-## quick local test       ✗  (sentence case)
+## Quick Local Test       ✗  (Title Case)
 ```
 
 Avoid all-caps section names (`## OSS`, `## API`) except for established acronyms where the spelled-out form would be awkward.
@@ -104,12 +104,12 @@ Example badge row:
 
 All documentation must be Markdown (`.md`). Do not use reStructuredText (`.rst`) for any new files. If you encounter an existing `.rst` file, convert it to `.md` when touching that file for any other reason.
 
-## Contributing Link
+## Contributing link
 
 Every README must link back to the `developers` repo for contributor workflow:
 
 ```markdown
-## Development & Contributing
+## Development & contributing
 
 See [WLAN-Pi/developers](https://github.com/WLAN-Pi/developers) for branch strategy,
 commit conventions, and setup guides. Repo-specific commands:

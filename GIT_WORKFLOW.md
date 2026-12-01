@@ -64,8 +64,8 @@ git add filename.py
 # Commit your changes with a message
 git commit -m "Add feature or fix X"
 
-# Push your changes to the remote repository
-git push origin main
+# Push your branch, then open a pull request against main
+git push origin your-branch
 ```
 
 ### Branching and merging
@@ -86,8 +86,8 @@ git branch
 # Update your local branch with remote changes
 git pull origin main
 
-# Merge another branch into your current branch
-git merge feature/my-new-feature
+# Merge main into your current branch
+git merge main
 ```
 
 ### Understanding your Git history

@@ -12,7 +12,7 @@ This document describes the runtime architecture of the WLAN Pi platform: how th
                                          │ HTTPS (443, 80→443 redirect)
                                          ▼
                         ┌─────────────────────────────────┐
-                        │      nginx (wlanpi-webui)       │
+                        │  nginx: wlanpi-webui on 443     │
                         │  session gate (auth_request)    │
                         └──┬───────┬───────┬───────┬──────┘
                            │       │       │       │
@@ -26,7 +26,7 @@ This document describes the runtime architecture of the WLAN Pi platform: how th
                            │ internal HTTPS
                            ▼
               ┌──────────────────────────┐
-              │  nginx (wlanpi-core)     │
+              │  nginx: wlanpi-core      │
               │  listen 31415            │
               └────────────┬─────────────┘
                            │
@@ -43,19 +43,20 @@ This document describes the runtime architecture of the WLAN Pi platform: how th
      system calls                    namespaces
 ```
 
-The front nginx is shipped by the `wlanpi-webui` package and terminates TLS on
-443. `wlanpi-core` ships its own nginx instance that listens on 31415 and
-forwards to the core application over a unix socket; it is only reached from
-the webui process on loopback.
+One nginx service loads configuration from both packages. The `wlanpi-webui`
+configuration terminates TLS on 443. The `wlanpi-core` server listens on 31415
+on every interface and forwards to the core application over a unix socket.
+wlanpi-webui reaches it on loopback, and network clients reach it directly.
 
 
 ## Components
 
 ### nginx
 
-Two nginx instances run on the platform.
+One nginx service runs on the platform. It loads each package's
+configuration through `/etc/nginx/sites-enabled/`.
 
-The front instance is shipped by the `wlanpi-webui` package and sits at the
+The front configuration is shipped by the `wlanpi-webui` package and sits at the
 edge. It listens on 443 (and redirects 80 to 443) and:
 
 - Serves static assets for wlanpi-webui directly from the filesystem
@@ -70,9 +71,10 @@ edge. It listens on 443 (and redirects 80 to 443) and:
 
 Configuration is installed under `/etc/wlanpi-webui/nginx/`.
 
-The second instance is shipped by the `wlanpi-core` package. It listens on
-31415 on loopback and proxies `/` to the core application over
-`unix:/run/wlanpi_core.sock`. It is not reachable from outside the device.
+The `wlanpi-core` package ships one server block. It listens
+on 31415 on every interface and proxies `/` to the core application over
+`unix:/run/wlanpi_core.sock`. The `wlanpi-core` UFW profile opens 31415, so
+network clients reach the core API directly.
 Configuration is installed under `/etc/wlanpi-core/nginx/`.
 
 ### wlanpi-core
@@ -158,16 +160,23 @@ References:
 
 ## Request flow example
 
-A browser request for a Wi-Fi scan result:
+A browser request for the Network page cards:
 
-1. Browser sends `GET /network/scan` (or another UI route) to the front nginx on 443
+1. The browser loads `/network`, and htmx then requests `/network/cards` from the front nginx on 443
 2. nginx runs `auth_request /auth/check` against wlanpi-webui, then proxies the request to wlanpi-webui over `unix:/run/wlanpi_webui.sock`
-3. wlanpi-webui calls wlanpi-core at `https://127.0.0.1:31415/api/v1/...`
-4. The core nginx instance forwards to wlanpi-core over `unix:/run/wlanpi_core.sock`
-5. wlanpi-core checks its cache; if fresh, returns the cached result immediately
-6. On a cache miss, wlanpi-core runs `iw dev wlan0 scan` in the correct network namespace
-7. Result is cached with a short TTL and returned as JSON
-8. Concurrent requests that arrive during the scan wait on the same in-flight task and share the result
+3. wlanpi-webui makes up to ten calls to wlanpi-core at `https://127.0.0.1:31415`, most of them in parallel, such as `/api/v1/network/interfaces` and `/api/v1/network/routing`
+4. nginx's wlanpi-core server block forwards each call to wlanpi-core over `unix:/run/wlanpi_core.sock`
+5. wlanpi-core returns JSON, and wlanpi-webui renders the cards from it
+
+## Trust boundaries
+
+A trust boundary is where a less trusted party reaches a more trusted one:
+
+- A network client reaching an open port: nginx on 443 and 31415, and any other listener.
+- A non-root service user, such as `grafana` or `www-data`, reaching root or another service, including over loopback.
+- CI, release tooling, and the supply chain behind published packages and images.
+
+A user with a `wlanpi` or root shell on the device is outside the device threat model, because `wlanpi` has sudo. That shell does not reach CI or the release tooling.
 
 ## See Also
 
