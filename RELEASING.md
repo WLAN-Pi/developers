@@ -22,13 +22,15 @@ This page covers first-party packages that use `debian/changelog`. See [Source F
 
 A forked upstream project versions as `<upstream>+wlanpi<N>`, for example `2.3.0+wlanpi1`. The suffix marks our rebuild of that upstream version, so we do not take the number upstream will publish next.
 
+`wlanpi-misc-packages` rebuilds Debian packages and versions them as `<upstream>+wlanpi-<N>`, for example `6.17+wlanpi-1`. `package.sh` computes the next version and explains the ordering. `wlanpi-librespeed-cli` packages an upstream release binary as `3.0 (quilt)`, with versions such as `1.0.14-1wlanpi1`. Neither follows the fork rule above.
+
 **pi-gen** and the **kernel** follow their own rules. They are out of scope.
 
 WLAN Pi OS image versions are `YY.MM[.point][-type.sequence]-CODENAME`. The git tag is that string with no `v` prefix, for example `26.08-Cortado`. A dispatched build publishes a GitHub pre-release, and a maintainer promotes a final build to the latest stable release by hand. See [Release a WLAN Pi OS image](https://github.com/WLAN-Pi/pi-gen/blob/trixie64/docs/RELEASING.md).
 
 The kernel has no `debian/changelog`. The next 2712 kernel is `7.3.1` or later. Planned CI maps an upstream `-rcN` to `~rcN`, and it refuses an upload that does not sort above the top version on both `wlanpi/dev` and `wlanpi/main`.
 
-The first native version of a package that is still published with a Debian revision is the next upstream version. Do not reuse the `-1` version. Those first native versions are core `2.4.13`, webui `1.21.19`, fpms `1.4.26`, profiler `2.1.9`, and mcp `0.7.1`.
+The first native version of a package that is still published with a Debian revision is the next upstream version. Do not reuse the `-1` version. Those first native versions are core `2.4.13`, webui `1.21.19`, fpms `1.4.26`, profiler `2.1.9`, mcp `0.7.1`, ctx `1.0.3`, hwtest `1.2.1`, and persistent-identity `1.1.1`.
 
 ## Land a Fix
 

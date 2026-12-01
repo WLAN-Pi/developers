@@ -291,7 +291,20 @@ on configure. `chown` to `wlanpi` before `useradd` fails the install
 and `reenable`. It has no `start` or `stop`. Called from a maintainer
 script (`DPKG_MAINTSCRIPT_PACKAGE` set), `start` and `stop` exit 0 and do
 nothing. Starting and stopping is `deb-systemd-invoke`, which
-`dh_installsystemd` inserts. Do not call either helper by hand.
+`dh_installsystemd` inserts.
+
+Leave the package's own units to `dh_installsystemd`. When a unit must
+start after a step that cannot go before `#DEBHELPER#`, build with
+`dh_installsystemd --no-start` and start the unit with `deb-systemd-invoke`
+after that step, as `wlanpi-core/debian/postinst` does. For another
+package's unit, such as `nginx.service`, also use `deb-systemd-invoke`, not
+`systemctl`. It honors `policy-rc.d` and does not start or restart a unit
+that is disabled and not running.
+
+Call `deb-systemd-helper` by hand only to clean up state that an older
+release left. `wlanpi-profiler/debian/postinst` runs
+`deb-systemd-helper purge` to remove an enable link that releases before
+2.1.2 created.
 
 ```bash
 #!/bin/sh
@@ -321,6 +334,31 @@ are enough.
 
 Scripts are executable and LF. `#DEBHELPER#` missing from a script you ship
 is the lintian warning `maintainer-script-lacks-debhelper-token`.
+
+pi-gen installs packages in a chroot, and the result ships in every image.
+Generate per-device state, such as SSH host keys and TLS certificates, only
+under `if ! ischroot; then`, and generate it on first boot for images. See
+`wlanpi-core/debian/postinst` and `wlanpi-core-ufw-first-boot.service`.
+Guard commands that need the running system, such as `networkctl reload`
+and `udevadm trigger`, the same way.
+
+`systemctl` needs no guard. In a chroot, `start`, `stop`, `restart`,
+`reload`, `daemon-reload`, `is-active`, and `is-failed` print
+`Running in chroot, ignoring command` and exit 0. So
+`if systemctl is-active` is true in a chroot.
+
+Under `set -e`, a failing command aborts `dpkg --configure` and leaves the
+package half-configured. Let a required step fail. Give an optional step a
+fallback:
+
+```bash
+grafana cli plugins install ae3e-plotly-panel || echo "WARNING: could not install ae3e-plotly-panel"
+```
+
+`postinst` changes only what the package owns or configures for its own
+use. `postrm` undoes those changes on `remove` or `purge`. For example, on
+`purge`, `wlanpi-grafana/debian/postrm` restores the `grafana.ini` that
+`postinst` moved aside.
 
 ## Lintian and /opt
 
