@@ -51,19 +51,46 @@ When the target suite or Python version changes, update this section and
 - Do not design for rare or future cases nobody asked about.
 - Use the least code that solves the problem. After it works, do a second pass that simplifies and deletes unused code.
 - Mark a deliberate simplification that cuts a real corner with a `ponytail:` comment. Name the ceiling and the upgrade path, for example `# ponytail: phy-wide, not per-band; split by "Band N:" if a phy ever advertises HE/EHT AP on one band only.` Do not use another marker for this. `TODO:` is for missing work.
-- Before you hand work off, review your own output. Read the change as a critic against the request, the platform rule above, and the linked docs. Fix what that review finds, then hand it off.
 - Prefer boring, well-understood tools. If you reach for something novel, say why.
 - Match the style of the file you are editing.
-- Keep each pull request small enough to review. The size policy is in [PR Size and Scope](https://github.com/WLAN-Pi/developers/blob/main/CONTRIBUTING.md#pr-size-and-scope).
+- Keep each pull request small and focused. A pull request over 1,000 changed lines is unlikely to be accepted; split it into smaller pull requests that each make sense on their own. Over 500 changed lines, add a `Review order` section to the description. The size policy is in [PR Size and Scope](https://github.com/WLAN-Pi/developers/blob/main/CONTRIBUTING.md#pr-size-and-scope).
 
 ## Reviewing
 
-This section applies to agent reviewers, QA passes, and the self-review in How to work.
+This section applies to agent reviewers, QA passes, and the self-review in Before you hand off.
 
 - Report a finding only if it would materially prevent or mislead a user doing ordinary work, or could cause data loss, a security hole, or a crash. Write the scenario first: the task, the normal steps, and what the user loses. If you cannot write a concrete scenario, drop the finding.
 - After the scenario, label the finding with one word: Blocker (fix it in this change), Follow-up (file an issue and leave the code alone), or Drop (do not report it). A rare data-loss, security, or crash bug never drops below Blocker because it is rare.
 - A security finding names the attacker, the [trust boundary](https://github.com/WLAN-Pi/developers/blob/main/architecture/SYSTEM.md#trust-boundaries) it crosses, and a trigger on a path that exists today, with file:line. An attack that needs the `wlanpi` login or a root shell first crosses no boundary, so it is Drop, unless it reaches beyond the device, newly exposes the login, or rides the admin's browser (CSRF, XSS). A service user or non-admin login reaching root or another service is a Blocker when this change adds the path. When the path already exists, it is a Follow-up reported in a private repository advisory, not a public issue. Hardening with no current exploit is Drop.
 - Do not report style, naming, docs, or rare future cases nobody asked about. A review with no comments is fine.
+
+## Comments
+
+Follow [Code Comments](https://github.com/WLAN-Pi/developers/blob/main/style/COMMENTS.md). A comment says why: a non-obvious choice, an external constraint with a link, a scoped tool directive, or a published docstring. Comments describe the code as it is, and git history holds how it got there.
+
+## Tests
+
+- A behavior change ships with a test that fails without the change. When a test is not practical, say why in the pull request.
+- Unit tests run offline. Mock the network and WLAN Pi hardware.
+- Behavior that only hardware shows gets an on-device check as described in [Hardware](#hardware), and the pull request says how it ran.
+
+## Before you hand off
+
+Check these on the current head of the branch, and again after every push:
+
+- Review your own output. Read the change as a critic against the request, the platform rule above, and the linked docs. Fix what that review finds.
+- `tox` passes, with the tests, lint, format check, and type check the repository defines.
+- CI is green.
+- The diff holds only what was asked.
+- Code, docs, and pull request text describe the code as it is. Session notes and summaries stay in your workspace.
+- Every review thread is resolved or answered.
+- The person submitting the change has tested it and can explain what it does. Give them what you ran and what you did not verify.
+
+## Pull request description
+
+The person who opens the pull request writes the title and description in their own words. If you draft text for them, keep it to plain facts they can check: what changed, what ran, and what was not verified.
+
+Use the template headings. Under What changed, say what behaves differently and why, and link the issue. Under How it was tested, name the commands or tests, and for hardware, the device and image version. Under What I'm unsure about, list what was not verified; "Nothing" is a valid answer.
 
 ## Python
 
