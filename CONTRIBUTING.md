@@ -145,6 +145,8 @@ If your local branch diverges from its remote (e.g., after a problematic rebase)
 
   Using these prefixes in your PR title makes it easier for maintainers to triage and label incoming work at a glance.
 
+- **The PR title and description become the commit.** We squash merge, so the PR title is the commit subject on `main` and the description is its message.
+
 - **Do not edit `debian/changelog` or `__version__.py` on a fix.** The release pull request updates the changelog with `dch`. See [Land a Fix and Cut a Release](RELEASING.md) and [Debchange](style/DCH.md).
 
 ## Pull requests
@@ -171,32 +173,45 @@ When possible, open an issue before opening a PR. This gives maintainers context
 
 - Aim to keep changes focused and reviewable
 - Respond to review feedback
-- Ensure CI checks pass before requesting review
 - Python repos include CodeQL scanning via `codeql-analysis.yml`. It runs on push, pull request, and on a weekly schedule. You do not need to configure it, but be aware that findings may be raised on your PR.
 - Repos run the shared lint gate (`lint.yml`): `shellcheck` over tracked shell scripts and `actionlint` over `.github/workflows/`. Keep both clean.
 - Create and link to related issues for history and context
+
+### Ready for review
+
+Open a draft PR whenever you want early feedback. Before you mark it ready for
+review:
+
+- Test your change, and make sure you can explain what it does. We expect this
+  of every PR.
+- Check that CI passes.
+- Keep the diff to the change the PR describes.
+- Resolve or reply to every review thread. Acting on a nit is up to you.
+- Fill in the PR description as described in
+  [Writing the description](#writing-the-description).
+
+AI assistance is welcome, and saying you used it is up to you. You are the
+author of what you submit: review and run the result yourself. Some repos carry
+an `AGENTS.md` with repo-specific guidance; point your tool at it and at
+[agents/AGENTS.md](agents/AGENTS.md).
 
 ### PR Size and Scope
 
 Keep each PR to one independently reviewable outcome. Measure its size as
 additions plus deletions against the target branch's merge base, including tests
-and documentation. Size is a soft target: cohesion matters more than the line
-count.
+and documentation. Small, focused PRs get reviewed and merged sooner.
 
 - Up to 500 changed lines needs no size justification.
 - Above 500 changed lines, add a `Review order` section to the PR description
   that explains why the change belongs together and what to read first.
-- Above 1,000 changed lines is acceptable when the change is cohesive. In the
-  same section, explain why it cannot be split cleanly, and structure the
-  commits so each can be reviewed on its own. Open or reference an issue before
-  starting so maintainers know the change is coming.
+- A PR above 1,000 changed lines is unlikely to be accepted. Split it into
+  smaller, focused PRs. If you believe a change cannot be split, open an issue
+  and talk to a maintainer before you start.
 
 #### When to Split
 
-Split only along real seams: each resulting PR builds, passes tests, and makes
-sense to merge on its own. Do not split to hit a number. A split that forces
-reviewers to hold context across several PRs, or that lands half a feature,
-costs more review effort than one larger PR.
+Split along real seams: each resulting PR builds, passes tests, and makes
+sense to merge on its own.
 
 For a large effort, aim for a small number of PRs, typically two to four, and
 list them in merge order in a tracking issue. If a change seems to need more
@@ -231,11 +246,25 @@ help, because a re-run uses the description from the original run. PRs from the
 repository's own `dev` or `main` branch (branch synchronization) and from
 Dependabot are skipped.
 
-AI assistance is welcome. Just make sure you have reviewed and tested what you are submitting. Some repos carry an `AGENTS.md` with repo-specific guidance for AI agents; read it before letting an agent make changes.
+### Writing the description
 
-### PR checklist
+Write the PR title and description in your own words. A short, plain account
+of your change helps reviewers more than generated text. The
+[PR template](https://github.com/WLAN-Pi/.github/blob/main/docs/pull_request_template.md)
+has three headings:
 
-See the [PR template](https://github.com/WLAN-Pi/.github/blob/main/docs/pull_request_template.md) for what to include when opening a pull request.
+- **What changed:** what behaves differently and why. Link the issue, for
+  example `closes #42`.
+- **How it was tested:** the commands, tests, or CI runs. For hardware, name
+  the device and image version. Without a WLAN Pi, say so under the next
+  heading and a maintainer can run the device check.
+- **What I'm unsure about:** what you did not verify, risks, and follow-ups.
+  "Nothing" is a fine answer.
+
+### Code comments
+
+A comment explains why the code is written the way it is. See
+[Code Comments](style/COMMENTS.md) for which comments to keep.
 
 ### Breaking changes
 
@@ -254,7 +283,7 @@ To increase the likelihood of your PR being accepted:
 
 - Follow standards for style and code quality (see [Style Guide](style/README.md))
 - Include documentation updates
-- Write tests
+- Add a test for a behavior change, or say in the PR why one is not practical
 - Keep your change as focused as possible
 - Write [good commit messages](http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html)
 - Reference the issue your PR closes (e.g., "closes #42")
@@ -321,7 +350,7 @@ marks a report that no maintainer has looked at yet.
 
 ### Running as root
 
-Avoid running as root absolutely necessary:
+Avoid running as root unless absolutely necessary:
 
 - Use specific user accounts for services (e.g., `wlanpi` user)
 - Drop privileges after initialization when possible

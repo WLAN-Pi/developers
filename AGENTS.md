@@ -41,11 +41,10 @@ This repository is documentation only. There is no application code here.
 ## Git
 
 - PRs target `main`.
-- Keep each PR to one independently reviewable outcome. Size is a soft target:
-  above 500 changed lines, add a `Review order` section to the description;
-  above 1,000 is fine when the change is cohesive. Split only at real seams,
-  never to hit a number. Full policy:
-  [CONTRIBUTING.md](CONTRIBUTING.md#pr-size-and-scope).
+- Keep each PR to one independently reviewable outcome. Above 500 changed
+  lines, add a `Review order` section to the description. A PR above 1,000
+  changed lines is unlikely to be accepted; split it at real seams. Full
+  policy: [CONTRIBUTING.md](CONTRIBUTING.md#pr-size-and-scope).
 - Put moves, formatting, and generated output in separate commits from
   behavioral changes.
 - Use conventional commit subjects (`docs:`, `ci:`, `fix:`, `chore:`).
