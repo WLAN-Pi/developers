@@ -3,6 +3,7 @@
 ## Table of Contents
 
 - [Anti-patterns](ANTIPATTERNS.md)
+- [Code Comments](COMMENTS.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Debchange](DCH.md)
 - [Developer Workflow](WORKFLOW.md)
