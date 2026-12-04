@@ -50,9 +50,61 @@ unless the change is a hotfix on that old suite branch.
 When this policy changes, update this section and
 [agents/AGENTS.md](../agents/AGENTS.md) in the same change.
 
+## Lint, format, and types
+
+Use [ruff](https://docs.astral.sh/ruff/) for linting and formatting, and
+[mypy](https://mypy.readthedocs.io/) for type checking. Existing repos on the
+older toolchain move to ruff as described in
+[Developer Workflow](WORKFLOW.md#linting-and-formatting).
+
+Configure ruff in `pyproject.toml`:
+
+```toml
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "BLE", "C4", "UP", "RUF"]
+# ruff format owns line length.
+ignore = ["E501"]
+```
+
+Configure mypy in `mypy.ini` or `[tool.mypy]`:
+
+```ini
+[mypy]
+python_version = 3.13
+warn_redundant_casts = True
+warn_unused_ignores = True
+disallow_any_generics = True
+check_untyped_defs = True
+disallow_untyped_defs = True
+```
+
+Silence one rule at a time with a reason, for example
+`# type: ignore[attr-defined]` or `# noqa: E722`. See
+[Code Comments](COMMENTS.md).
+
+## Docstrings
+
+Give public modules, classes, and functions a docstring in the
+[Google style](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings).
+When a docstring becomes user-facing text, such as CLI help, an OpenAPI
+description, or an MCP tool description, enable ruff's `D` rules with
+`convention = "google"` so a missing or malformed docstring fails lint.
+[wlanpi-core/pyproject.toml](https://github.com/WLAN-Pi/wlanpi-core/blob/main/pyproject.toml)
+is an example.
+
 ## Tests
 
-The Python testing framework of choice should be [pytest](https://docs.pytest.org/).
+Use [pytest](https://docs.pytest.org/).
+
+- A behavior change comes with a test that fails without the change. When a
+  test is not practical, say why in the pull request.
+- Unit tests run offline. Mock the network and WLAN Pi hardware.
+- Behavior that only a device shows gets an on-device check, described in the
+  pull request.
 
 ## Tox for standardized testing, linting, and formatting
 
@@ -76,10 +128,16 @@ tox
 
 See [wlanpi-profiler/tox.ini](https://github.com/WLAN-Pi/wlanpi-profiler/blob/main/tox.ini) for an example `tox.ini`.
 
-Lint your code:
+Lint and type check your code:
 
 ```bash
 tox -e lint
+```
+
+Check formatting without changing files:
+
+```bash
+tox -e formatcheck
 ```
 
 Format your code:
@@ -87,3 +145,8 @@ Format your code:
 ```bash
 tox -e format
 ```
+
+In `tox.ini`, `lint` runs `ruff check` and `mypy`, `formatcheck` runs
+`ruff format --check`, and `format` runs `ruff format`. CI calls the same
+environments. Day-to-day workflow, including shell and workflow linting, is in
+[Developer Workflow](WORKFLOW.md).
