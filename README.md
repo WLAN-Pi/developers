@@ -63,6 +63,7 @@ serves HTTPS, for example with Cloudflare redirect rules or GitHub Pages.
 |----------|-------------|
 | [Contributing Style](style/CONTRIBUTING.md) | See [CONTRIBUTING.md](CONTRIBUTING.md) |
 | [Python](style/PYTHON.md) | Python coding standards |
+| [Code Comments](style/COMMENTS.md) | Which comments to keep in code |
 | [Packaging Style](style/PACKAGING.md) | See [architecture/PACKAGING.md](architecture/PACKAGING.md) |
 | [Anti-patterns](style/ANTIPATTERNS.md) | Common mistakes to avoid |
 | [Debchange](style/DCH.md) | Changelog formatting |
