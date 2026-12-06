@@ -160,6 +160,15 @@ If your local branch diverges from its remote (e.g., after a problematic rebase)
    ```
 
 2. Push your branch and open a PR against the `main` branch
+   - Open each PR from a new branch made for that PR, never from your fork's
+     `main`. Maintainers can push to a PR branch.
+   - Without write access to the repository, open the PR from a personal fork.
+     GitHub cannot allow maintainer edits on a PR from an organization-owned
+     fork.
+   - Leave "Allow edits from maintainers" on. GitHub turns the setting on by
+     default, so do not turn the setting off or pass `--no-maintainer-edit` to
+     `gh pr create`. A maintainer can then fix a typo or update your branch
+     without a round trip, and can push only to that one PR branch.
 
 3. In the PR description, reference any related issues:
    - Use keywords like `closes #42`, `fixes #66`, or `resolves #99`
