@@ -70,7 +70,7 @@ SHELL_COMMAND = (
 )
 SHELL_CODE = re.compile(
     rf"^{SHELL_COMMAND}\s+(?:[-/$\"'.~]|{SHELL_COMMAND}\s)|^{SHELL_COMMAND}$"
-    r"|^[A-Za-z_]\w*=\S|^(?:if|while|until)\s+\[|^(?:fi|done|then|else|esac|do)$"
+    r"|^[A-Za-z_]\w*=(?:\"[^\"]*\"|'[^']*'|\S+)$|^(?:if|while|until)\s+\[|^(?:fi|done|then|else|esac|do)$"
     r"|\s(?:\|\||&&)\s+\w|\$\("
 )
 SHELL_EXAMPLE = re.compile(r"^#\s{2,}\S")
@@ -98,7 +98,13 @@ class Finding:
 
 
 def git(*args: str) -> str:
-    result = subprocess.run(["git", *args], check=True, capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", *args],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+        errors="surrogateescape",
+    )
     return result.stdout
 
 
@@ -121,7 +127,7 @@ def added_lines(base: str) -> dict[str, set[int]]:
     path = ""
     for diff_line in diff.splitlines():
         if diff_line.startswith("+++ "):
-            path = diff_line[6:] if diff_line.startswith("+++ b/") else ""
+            path = diff_line[6:].rstrip("\t") if diff_line.startswith("+++ b/") else ""
             continue
         header = HUNK_HEADER.match(diff_line)
         if header is None or path == "":
@@ -293,8 +299,8 @@ def check_file(path: str, wanted: set[int]) -> list[Finding]:
     if not file_path.is_file():
         return []
     try:
-        source = file_path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
+        source = file_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
         return []
     lines = source.splitlines()
     first_line = lines[0] if len(lines) > 0 else ""
@@ -322,6 +328,7 @@ def check_file(path: str, wanted: set[int]) -> list[Finding]:
 
 
 def main(argv: list[str]) -> int:
+    sys.stdout.reconfigure(errors="backslashreplace")
     base = argv[1] if len(argv) > 1 else "origin/HEAD"
     top = git("rev-parse", "--show-toplevel").strip()
     findings: list[Finding] = []
