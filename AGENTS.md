@@ -11,6 +11,20 @@ Org-wide guidance for any WLAN Pi repo is in [agents/AGENTS.md](agents/AGENTS.md
 
 This repository is documentation only. There is no application code here.
 
+## Every change
+
+- Comments explain why, not what. Keep a comment only for what the code
+  cannot show: an outside constraint with its source, a `TODO` with an issue
+  link, or a `ponytail:` note. No commented-out code, banners or change
+  narration. `python3 .github/scripts/comment_lint.py` checks added lines in
+  CI; `comment-ok: <reason>` on a line allows a real exception.
+- Prove it works: nothing is done until it is verified. Fill in the
+  Verification section of the PR template with the commands you ran, what
+  they showed, and what you did not run.
+- Subtract before you add: remove first, then build. Delete the dead code,
+  unused dependencies and stale docs that a change makes obsolete before
+  adding new ones.
+
 ## Ground rules
 
 - Do not invent behavior. Verify every technical claim against the actual
@@ -37,6 +51,10 @@ This repository is documentation only. There is no application code here.
 - `shellcheck` covers tracked shell scripts (`install.sh`).
 - `actionlint` covers `.github/workflows/`.
 - Run both before committing; see [style/WORKFLOW.md](style/WORKFLOW.md).
+- The `comment lint` job runs `.github/scripts/comment_lint.py` on the lines a
+  pull request adds. Other WLAN Pi repositories fetch this script at a pinned
+  commit and checksum, so a change here reaches them only when they update the
+  pin.
 
 ## Git
 
