@@ -74,6 +74,9 @@ SHELL_CODE = re.compile(
     r"|\s(?:\|\||&&)\s+\w|\$\("
 )
 SHELL_EXAMPLE = re.compile(r"^#\s{2,}\S")
+SHELL_OPEN_QUOTED_VALUE = re.compile(
+    r"^(?:(?:export|local|readonly|declare)\s+)?[A-Za-z_]\w*='[^']*$"
+)
 YAML_CODE = re.compile(r"^-?\s*[a-z][\w-]*:(?:\s+[^\s#]+)?$|^-\s+(?:name|uses|run):")
 INI_CODE = re.compile(r"^\[[\w.\-\" ]+\]$|^[\w.-]+\s*=\s*\S")
 JS_CODE = re.compile(
@@ -178,6 +181,21 @@ def whole_line_comments(lines: list[str], marker: str) -> list[Comment]:
         stripped = text.strip()
         if stripped.startswith(marker):
             comments.append(Comment(number, stripped, True))
+    return comments
+
+
+def shell_comments(lines: list[str]) -> list[Comment]:
+    comments: list[Comment] = []
+    in_quoted_value = False
+    for number, text in enumerate(lines, start=1):
+        if in_quoted_value:
+            in_quoted_value = "'" not in text
+            continue
+        stripped = text.strip()
+        if stripped.startswith("#"):
+            comments.append(Comment(number, stripped, True))
+            continue
+        in_quoted_value = SHELL_OPEN_QUOTED_VALUE.match(stripped) is not None
     return comments
 
 
@@ -313,6 +331,8 @@ def check_file(path: str, wanted: set[int]) -> list[Finding]:
             comments = whole_line_comments(lines, "#")
     elif lang == "js":
         comments = whole_line_comments(lines, "//")
+    elif lang == "shell":
+        comments = shell_comments(lines)
     else:
         comments = whole_line_comments(lines, "#")
     titles = section_titles(comments)
