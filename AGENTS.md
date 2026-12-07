@@ -19,8 +19,8 @@ This repository is documentation only. There is no application code here.
   narration. `python3 .github/scripts/comment_lint.py` checks added lines in
   CI; `comment-ok: <reason>` on a line allows a real exception.
 - Prove it works: nothing is done until it is verified. Fill in the
-  Verification section of the PR template with the commands you ran, what
-  they showed, and what you did not run.
+  "How it was verified" section of the PR template with the commands you
+  ran, what they showed, and what you did not run.
 - Subtract before you add: remove first, then build. Delete the dead code,
   unused dependencies and stale docs that a change makes obsolete before
   adding new ones.
