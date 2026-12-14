@@ -67,7 +67,7 @@ This section applies to agent reviewers, QA passes, and the self-review in Befor
 
 ## Comments
 
-Follow [Code Comments](https://github.com/WLAN-Pi/developers/blob/main/style/COMMENTS.md). A comment says why: a non-obvious choice, an external constraint with a link, a scoped tool directive, or a published docstring. Comments describe the code as it is, and git history holds how it got there.
+Follow [Code Comments](https://github.com/WLAN-Pi/developers/blob/main/style/COMMENTS.md). Write zero comments by default; rename or simplify code instead of commenting. CI rejects added comment lines outside the allowlist: shebangs, license headers, scoped tool directives, `ponytail:` notes, and `TODO` lines with an issue link. Mark a real external constraint with `comment-ok: <reason>` using at least three words and no issue or PR numbers. Do not add commented-out code, banners, change narration, or issue or PR numbers outside a `TODO`. Comments describe the code as it is, and git history records how the code got there.
 
 ## Tests
 
