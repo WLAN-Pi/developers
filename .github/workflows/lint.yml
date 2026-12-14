@@ -55,14 +55,17 @@ jobs:
 
   comment-lint:
     name: comment lint
-    if: github.event_name == 'pull_request'
     runs-on: 'ubuntu-24.04-arm'
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Test comment_lint.py
+        run: python3 -m unittest discover -s .github/scripts -v
+
       - name: Check comments on added lines
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |

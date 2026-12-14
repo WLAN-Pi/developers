@@ -1,15 +1,25 @@
-"""Fail when a change adds a comment line that should not ship.
+"""Fail when a change adds an unjustified comment line.
 
-Checks only lines added since a base commit, compared with the working tree:
+Checks only lines added since a base commit, compared with the working tree.
+Every added comment line fails by default unless a rule below allows the line:
 
-  commented-out-code  a whole-line comment that holds code
-  banner              a rule line such as `# -----`, or a title between rules
-  narration           a comment that narrates the change ("added", "per review")
-  todo-no-link        a TODO, FIXME, XXX or HACK with no issue number or URL
+  shebang          #!...
+  license header   copyright, SPDX, or license line (and a top-of-file license block)
+  tool directive   noqa, type: ignore, shellcheck, pragma, ruff, mypy, eslint, @ts-*
+  ponytail         ponytail: <note> (no issue or PR numbers)
+  TODO with link   TODO, FIXME, XXX or HACK with an issue number or URL
+  comment-ok       comment-ok: <reason> (three or more words, no issue or PR numbers)
 
-License headers, `ponytail:` notes, shebangs and lint directives (`noqa`,
-`type: ignore`, `shellcheck`, `pragma`) pass. Any line passes with
-`comment-ok: <reason>` in the comment.
+Contiguous whole-line continuations of a valid ponytail, TODO-with-link, or
+comment-ok block pass unless a line fails a specific rule below:
+
+  commented-out-code   a whole-line comment that holds code
+  banner               a rule line such as `# -----`, or a title between rules
+  narration            a comment that narrates the change ("added", "per review")
+  todo-no-link         a TODO, FIXME, XXX or HACK with no issue number or URL
+  bad-comment-ok       a comment-ok: marker with fewer than three words of reason
+  issue-number         an issue or PR number (#123, repo#123) outside a TODO
+  unjustified-comment  any other added comment line
 
 Usage: comment_lint.py [BASE]   (default BASE: origin/HEAD)
 """
@@ -26,14 +36,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SLASH_SUFFIXES = {".js", ".mjs", ".ts"}
+MIN_ESCAPE_WORDS = 3
 
 HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
-ESCAPE = re.compile(r"comment-ok:\s*\S")
-PONYTAIL = re.compile(r"\bponytail:", re.IGNORECASE)
+ESCAPE = re.compile(r"\bcomment-ok:\s*(.*)", re.IGNORECASE)
+WORD = re.compile(r"[A-Za-z0-9]")
+PONYTAIL = re.compile(r"\bponytail:\s*\S", re.IGNORECASE)
 DIRECTIVE = re.compile(
     r"\bnoqa\b|\btype:\s*ignore\b|\bpragma\b|\bshellcheck\s+(?:disable|enable|source|shell)="
     r"|\b(?:pylint|mypy|pyright|ruff|isort|fmt):|\bnosec\b|-\*-|\bcoding[:=]|\bvim?:"
-    r"|\beslint-(?:disable|enable)|\bprettier-ignore\b|\bistanbul\b",
+    r"|\beslint-(?:disable|enable)|\bprettier-ignore\b|\bistanbul\b"
+    r"|@ts-(?:ignore|expect-error|nocheck|check)\b",
     re.IGNORECASE,
 )
 LICENSE_HEADER = re.compile(
@@ -58,6 +71,7 @@ NARRATION = re.compile(
 )
 TODO = re.compile(r"\b(?:TODO|FIXME|XXX|HACK)\b")
 ISSUE_LINK = re.compile(r"#\d+|https?://|\b[\w.-]+/[\w.-]+#\d+")
+ISSUE_NUMBER = re.compile(r"#[1-9]\d*\b")
 PYTHON_CLAUSE = re.compile(r"^(?:else|try|finally)\s*:$|^(?:elif|except)\b.*:$")
 PYTHON_KEYWORD = re.compile(
     r"^(?:import|from|def|class|return|raise|del|assert|await|yield|if|while|for|with)\s"
@@ -199,16 +213,95 @@ def shell_comments(lines: list[str]) -> list[Comment]:
     return comments
 
 
+def find_js_comment_start(line: str) -> tuple[int, str] | None:
+    quote = ""
+    escaped = False
+    index = 0
+    length = len(line)
+    while index < length:
+        ch = line[index]
+        if quote != "":
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = ""
+            index += 1
+            continue
+        if ch in {"'", '"', "`"}:
+            quote = ch
+            index += 1
+            continue
+        if ch == "\\":
+            index += 2
+            continue
+        if ch == "/" and index + 1 < length:
+            nxt = line[index + 1]
+            if nxt == "/":
+                return (index, "//")
+            if nxt == "*":
+                return (index, "/*")
+        index += 1
+    return None
+
+
+def js_comments(lines: list[str]) -> list[Comment]:
+    comments: list[Comment] = []
+    in_block = False
+    for number, text in enumerate(lines, start=1):
+        stripped = text.strip()
+        if in_block:
+            end = stripped.find("*/")
+            if end != -1:
+                comments.append(Comment(number, stripped[: end + 2], True))
+                in_block = False
+            else:
+                comments.append(Comment(number, stripped, True))
+            continue
+        found = find_js_comment_start(text)
+        if found is None:
+            continue
+        start, marker = found
+        whole_line = text[:start].strip() == ""
+        segment = text[start:].strip()
+        if marker == "//":
+            comments.append(Comment(number, segment, whole_line))
+            continue
+        end = segment.find("*/", 2)
+        if end != -1:
+            comments.append(Comment(number, segment[: end + 2], whole_line))
+        else:
+            comments.append(Comment(number, segment, whole_line))
+            in_block = True
+    return comments
+
+
 def comment_body(raw: str) -> str:
-    body = raw[2:] if raw.startswith("//") else raw[1:]
+    if raw.startswith("//"):
+        body = raw[2:]
+    elif raw.startswith("#"):
+        body = raw[1:]
+    else:
+        body = raw
+        if body.startswith("/*"):
+            body = body[2:]
+        if body.endswith("*/"):
+            body = body[:-2]
+        if body == "*" or (body.startswith("*") and not body.startswith("**")):
+            body = body[1:]
     if body.startswith(":"):
         body = body[1:]
     return body.strip()
 
 
 def is_banner_rule(raw: str) -> bool:
-    body = raw[2:] if raw.startswith("//") else raw[1:]
-    return BANNER_RULE.search(body.strip()) is not None
+    return BANNER_RULE.search(comment_body(raw)) is not None
+
+
+def has_real_reason(reason: str) -> bool:
+    words = [token for token in reason.split() if WORD.search(token) is not None]
+    return len(words) >= MIN_ESCAPE_WORDS
 
 
 def python_parses_as_code(body: str) -> bool:
@@ -290,26 +383,108 @@ def is_example(raw: str, lang: str) -> bool:
     return lang == "shell" and SHELL_EXAMPLE.match(raw) is not None
 
 
-def problem(comment: Comment, lang: str, titles: set[int], starts: set[int]) -> str:
+def license_block_lines(lines: list[str], comments: list[Comment]) -> set[int]:
+    whole = {comment.line: comment for comment in comments if comment.whole_line}
+    first_code_line = len(lines) + 1
+    for number, text in enumerate(lines, start=1):
+        if text.strip() != "" and number not in whole:
+            first_code_line = number
+            break
+    header_numbers = sorted(n for n in whole if n < first_code_line)
+    licensed: set[int] = set()
+    block: list[int] = []
+    for number in header_numbers:
+        if len(block) > 0 and number != block[-1] + 1:
+            if any(LICENSE_HEADER.match(comment_body(whole[n].text)) for n in block):
+                licensed.update(block)
+            block = []
+        block.append(number)
+    if len(block) > 0 and any(
+        LICENSE_HEADER.match(comment_body(whole[n].text)) for n in block
+    ):
+        licensed.update(block)
+    return licensed
+
+
+def block_starter_kind(body: str) -> str:
+    if TODO.search(body) and ISSUE_LINK.search(body) is not None:
+        return "todo"
+    escape = ESCAPE.search(body)
+    if escape is not None:
+        if ISSUE_NUMBER.search(body) is None and has_real_reason(escape.group(1)):
+            return "escape"
+        return ""
+    if PONYTAIL.search(body) and ISSUE_NUMBER.search(body) is None:
+        return "ponytail"
+    return ""
+
+
+def allowed_continuations(comments: list[Comment]) -> dict[int, str]:
+    whole = {comment.line: comment for comment in comments if comment.whole_line}
+    kinds: dict[int, str] = {}
+    for number in sorted(whole):
+        raw = whole[number].text
+        body = comment_body(raw)
+        starter = block_starter_kind(body)
+        if starter != "":
+            kinds[number] = starter
+            continue
+        if (
+            body == ""
+            or is_banner_rule(raw)
+            or TODO.search(body) is not None
+            or ESCAPE.search(body) is not None
+        ):
+            continue
+        previous_kind = kinds.get(number - 1, "")
+        if previous_kind != "":
+            kinds[number] = previous_kind
+    return kinds
+
+
+def problem(
+    comment: Comment,
+    lang: str,
+    titles: set[int],
+    starts: set[int],
+    license_lines: set[int],
+    continuations: dict[int, str],
+) -> str:
     raw = comment.text
     body = comment_body(raw)
     if raw.startswith("#!") or body == "":
         return ""
-    if ESCAPE.search(raw) or PONYTAIL.search(raw) or DIRECTIVE.search(raw):
+    if LICENSE_HEADER.match(body) or comment.line in license_lines:
         return ""
-    if LICENSE_HEADER.match(body):
+    if DIRECTIVE.search(body):
         return ""
-    if TODO.search(body) and ISSUE_LINK.search(body) is None:
+    if TODO.search(body):
+        if ISSUE_LINK.search(body) is not None:
+            return ""
         return "todo-no-link"
+    escape = ESCAPE.search(body)
+    if escape is not None:
+        if ISSUE_NUMBER.search(body) is not None:
+            return "issue-number"
+        if has_real_reason(escape.group(1)):
+            return ""
+        return "bad-comment-ok"
+    if PONYTAIL.search(body):
+        if ISSUE_NUMBER.search(body) is not None:
+            return "issue-number"
+        return ""
     if is_narration(body, comment.line in starts):
         return "narration"
     if comment.whole_line and (is_banner_rule(raw) or comment.line in titles):
         return "banner"
-    if comment.whole_line and is_example(raw, lang):
-        return ""
-    if comment.whole_line and looks_like_code(body, lang):
+    if comment.whole_line and not is_example(raw, lang) and looks_like_code(body, lang):
         return "commented-out-code"
-    return ""
+    continuation = continuations.get(comment.line, "")
+    if continuation != "todo" and ISSUE_NUMBER.search(body) is not None:
+        return "issue-number"
+    if continuation != "":
+        return ""
+    return "unjustified-comment"
 
 
 def check_file(path: str, wanted: set[int]) -> list[Finding]:
@@ -330,18 +505,20 @@ def check_file(path: str, wanted: set[int]) -> list[Finding]:
         if comments is None:
             comments = whole_line_comments(lines, "#")
     elif lang == "js":
-        comments = whole_line_comments(lines, "//")
+        comments = js_comments(lines)
     elif lang == "shell":
         comments = shell_comments(lines)
     else:
         comments = whole_line_comments(lines, "#")
     titles = section_titles(comments)
     starts = block_starts(comments)
+    license_lines = license_block_lines(lines, comments)
+    continuations = allowed_continuations(comments)
     findings: list[Finding] = []
     for comment in comments:
         if comment.line not in wanted:
             continue
-        kind = problem(comment, lang, titles, starts)
+        kind = problem(comment, lang, titles, starts, license_lines, continuations)
         if kind != "":
             findings.append(Finding(path, comment.line, kind, comment.text.strip()))
     return findings
@@ -360,8 +537,9 @@ def main(argv: list[str]) -> int:
     if len(findings) == 0:
         return 0
     print(
-        f"comment_lint: {len(findings)} comment line(s) to fix. Remove them, or add"
-        " `comment-ok: <reason>` to a line that must stay.",
+        f"comment_lint: {len(findings)} comment line(s) failed. Remove the comment,"
+        " simplify the code, or mark a real external constraint with"
+        " `comment-ok: <reason>` (three or more words, no issue or PR numbers).",
         file=sys.stderr,
     )
     return 1
