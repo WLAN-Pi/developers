@@ -14,10 +14,13 @@ This repository is documentation only. There is no application code here.
 ## Every change
 
 - Comments explain why, not what. Keep a comment only for what the code
-  cannot show: an outside constraint with its source, a `TODO` with an issue
-  link, or a `ponytail:` note. No commented-out code, banners or change
-  narration. `python3 .github/scripts/comment_lint.py` checks added lines in
-  CI; `comment-ok: <reason>` on a line allows a real exception.
+  cannot show: an outside constraint with a source, a `TODO` with an issue
+  link, or a `ponytail:` note. Do not add commented-out code, banners, change
+  narration, or issue or PR numbers outside a `TODO`.
+  `python3 .github/scripts/comment_lint.py` fails on every added comment line
+  by default. Allowed exceptions are shebangs, license headers, tool
+  directives, `ponytail:` notes, `TODO` lines with an issue link, and
+  `comment-ok: <reason>` with at least three words and no issue or PR numbers.
 - Prove it works: nothing is done until it is verified. Fill in the
   "How it was verified" section of the PR template with the commands you
   ran, what they showed, and what you did not run.
@@ -51,10 +54,11 @@ This repository is documentation only. There is no application code here.
 - `shellcheck` covers tracked shell scripts (`install.sh`).
 - `actionlint` covers `.github/workflows/`.
 - Run both before committing; see [style/WORKFLOW.md](style/WORKFLOW.md).
-- The `comment lint` job runs `.github/scripts/comment_lint.py` on the lines a
-  pull request adds. Other WLAN Pi repositories fetch this script at a pinned
-  commit and checksum, so a change here reaches them only when they update the
-  pin.
+- The `comment lint` job runs `python3 -m unittest discover -s .github/scripts -v`
+  and `.github/scripts/comment_lint.py` on the lines a pull request adds.
+  Added comment lines fail by default outside the allowlist. Other WLAN Pi
+  repositories fetch the script at a pinned commit and checksum, so a change
+  here reaches those repositories only when maintainers update the pin.
 
 ## Git
 
