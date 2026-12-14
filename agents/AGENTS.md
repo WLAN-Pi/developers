@@ -51,6 +51,7 @@ When the target suite or Python version changes, update this section and
 - Do not design for rare or future cases nobody asked about.
 - Use the least code that solves the problem. After it works, do a second pass that simplifies and deletes unused code.
 - Mark a deliberate simplification that cuts a real corner with a `ponytail:` comment. Name the ceiling and the upgrade path, for example `# ponytail: phy-wide, not per-band; split by "Band N:" if a phy ever advertises HE/EHT AP on one band only.` Do not use another marker for this. `TODO:` is for missing work.
+- Document architectural decisions that are consequential or difficult to infer from the code. Explain why they were made, what constraints they impose and when relevant, their trade-offs. Remove obsolete decisions.
 - Before you hand work off, review your own output. Read the change as a critic against the request, the platform rule above, and the linked docs. Fix what that review finds, then hand it off.
 - Prefer boring, well-understood tools. If you reach for something novel, say why.
 - Match the style of the file you are editing.
