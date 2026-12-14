@@ -11,6 +11,26 @@ Org-wide guidance for any WLAN Pi repo is in [agents/AGENTS.md](agents/AGENTS.md
 
 This repository is documentation only. There is no application code here.
 
+## Every change
+
+- Comments explain why, not what. Keep a comment only for what the code
+  cannot show: an outside constraint with a source, a `TODO` with an issue
+  link, or a `ponytail:` note. Do not add commented-out code, banners, change
+  narration, or issue or PR numbers outside a `TODO`.
+  `python3 .github/scripts/comment_lint.py` fails on every added comment line
+  by default. Allowed exceptions are shebangs, license headers, tool
+  directives, `ponytail:` notes, `TODO` lines with an issue link, and
+  `comment-ok: <reason>` with at least three words and no issue or PR numbers.
+- Prove it works: nothing is done until it is verified. Fill in the
+  "How it was verified" section of the PR template with the commands you
+  ran, what they showed, and what you did not run.
+- Subtract before you add: remove first, then build. Delete the dead code,
+  unused dependencies and stale docs that a change makes obsolete before
+  adding new ones.
+- Document architectural decisions that are consequential or difficult to
+  infer from the code. Explain why they were made, what constraints they
+  impose and when relevant, their trade-offs. Remove obsolete decisions.
+
 ## Ground rules
 
 - Do not invent behavior. Verify every technical claim against the actual
@@ -37,15 +57,19 @@ This repository is documentation only. There is no application code here.
 - `shellcheck` covers tracked shell scripts (`install.sh`).
 - `actionlint` covers `.github/workflows/`.
 - Run both before committing; see [style/WORKFLOW.md](style/WORKFLOW.md).
+- The `comment lint` job runs `python3 -m unittest discover -s .github/scripts -v`
+  and `.github/scripts/comment_lint.py` on the lines a pull request adds.
+  Added comment lines fail by default outside the allowlist. Other WLAN Pi
+  repositories fetch the script at a pinned commit and checksum, so a change
+  here reaches those repositories only when maintainers update the pin.
 
 ## Git
 
 - PRs target `main`.
-- Keep each PR to one independently reviewable outcome. Size is a soft target:
-  above 500 changed lines, add a `Review order` section to the description;
-  above 1,000 is fine when the change is cohesive. Split only at real seams,
-  never to hit a number. Full policy:
-  [CONTRIBUTING.md](CONTRIBUTING.md#pr-size-and-scope).
+- Keep each PR to one independently reviewable outcome. Above 500 changed
+  lines, add a `Review order` section to the description. A PR above 1,000
+  changed lines is unlikely to be accepted; split it at real seams. Full
+  policy: [CONTRIBUTING.md](CONTRIBUTING.md#pr-size-and-scope).
 - Put moves, formatting, and generated output in separate commits from
   behavioral changes.
 - Use conventional commit subjects (`docs:`, `ci:`, `fix:`, `chore:`).

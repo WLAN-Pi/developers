@@ -51,6 +51,7 @@ When the target suite or Python version changes, update this section and
 - Do not design for rare or future cases nobody asked about.
 - Use the least code that solves the problem. After it works, do a second pass that simplifies and deletes unused code.
 - Mark a deliberate simplification that cuts a real corner with a `ponytail:` comment. Name the ceiling and the upgrade path, for example `# ponytail: phy-wide, not per-band; split by "Band N:" if a phy ever advertises HE/EHT AP on one band only.` Do not use another marker for this. `TODO:` is for missing work.
+- Document architectural decisions that are consequential or difficult to infer from the code. Explain why they were made, what constraints they impose and when relevant, their trade-offs. Remove obsolete decisions.
 - Prefer boring, well-understood tools. If you reach for something novel, say why.
 - Match the style of the file you are editing.
 - Keep each pull request small and focused. A pull request over 1,000 changed lines is unlikely to be accepted; split it into smaller pull requests that each make sense on their own. Over 500 changed lines, add a `Review order` section to the description. The size policy is in [PR Size and Scope](https://github.com/WLAN-Pi/developers/blob/main/CONTRIBUTING.md#pr-size-and-scope).
@@ -122,7 +123,7 @@ Use Markdown, not reStructuredText. Open with a short What / Why section. Use se
 
 Follow [Contributing](https://github.com/WLAN-Pi/developers/blob/main/CONTRIBUTING.md), [Git Workflow](https://github.com/WLAN-Pi/developers/blob/main/GIT_WORKFLOW.md), [Land a Fix and Cut a Release](https://github.com/WLAN-Pi/developers/blob/main/RELEASING.md), [Release Process](https://github.com/WLAN-Pi/developers/blob/main/RELEASE_PROCESS.md), and [debchange](https://github.com/WLAN-Pi/developers/blob/main/style/DCH.md).
 
-`main` is the long-lived development branch. Open pull requests against it. Do not commit directly to `main`. When `main` moves, merge `main` into your branch. Do not rebase or force-push a shared branch.
+`main` is the long-lived development branch. Open pull requests against it. Do not commit directly to `main`. When `main` moves, merge `main` into your branch. Do not rebase or force-push a shared branch. Open each pull request from a new branch, and leave maintainer edits on; see [Opening a PR](https://github.com/WLAN-Pi/developers/blob/main/CONTRIBUTING.md#opening-a-pr).
 
 What is live today is [What Is Live](https://github.com/WLAN-Pi/developers/blob/main/RELEASING.md#what-is-live):
 
