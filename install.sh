@@ -2,7 +2,31 @@
 # Build dependencies installation script for WLAN Pi development hosts
 # Maintained by hand; covers the union of build deps used across WLAN Pi repos
 
-set -e
+set -Eeuo pipefail
+
+# shellcheck disable=SC2317,SC2329
+on_error() {
+    local rc=$?
+    local line=$1
+    echo >&2
+    echo "ERROR: install.sh failed on line ${line} (exit code ${rc})." >&2
+    exit "${rc}"
+}
+trap 'on_error "${LINENO}"' ERR
+
+if ! command -v apt-get >/dev/null 2>&1; then
+    echo "ERROR: apt-get not found. install.sh targets Debian-based systems." >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+    SUDO=()
+elif command -v sudo >/dev/null 2>&1; then
+    SUDO=(sudo)
+else
+    echo "ERROR: install.sh requires root privileges, and sudo was not found." >&2
+    exit 1
+fi
 
 echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 echo "WLAN Pi dev build dependencies installer"
@@ -10,13 +34,13 @@ echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 echo ""
 
 echo "Updating package lists..."
-sudo apt-get update
+"${SUDO[@]}" apt-get update
 
 echo ""
 echo "Installing build dependencies..."
 echo ""
 
-sudo apt-get install -y --no-install-recommends \
+"${SUDO[@]}" apt-get install -y --no-install-recommends \
     debhelper \
     debhelper-compat \
     dh-python \
@@ -97,3 +121,5 @@ echo "~~~~"
 echo "Done"
 echo "~~~~"
 echo ""
+
+exit 0
