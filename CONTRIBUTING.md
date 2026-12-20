@@ -251,9 +251,8 @@ merge, and maintainers decide whether a change is genuinely cohesive.
 
 To clear a warning or failure, add a `## Review order` heading to the PR
 description and save it; the edit starts a new run. **Re-run jobs** does not
-help, because a re-run uses the description from the original run. PRs from the
-repository's own `dev` or `main` branch (branch synchronization) and from
-Dependabot are skipped.
+help, because a re-run uses the description from the original run. The check
+runs on PRs from every branch. Only Dependabot PRs are skipped.
 
 ### Writing the description
 
